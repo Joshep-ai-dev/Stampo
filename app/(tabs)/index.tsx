@@ -128,12 +128,12 @@ function CountryMapLabel({
       <SvgText
         x={country.centerX - (country.name.length * 9.4) / zoomLevel}
         y={country.centerY}
-        fill="#FFFFFF"
-        stroke="#000000"
+        fill='#FFFFFF'
+        stroke='#000000'
         strokeWidth={0.15 / zoomLevel}
         fontSize={responsiveFontSize(35) / zoomLevel}
-        fontFamily="Roboto_900Black"
-        textAnchor="start"
+        fontFamily='Roboto_900Black'
+        textAnchor='start'
       >
         {country.name}
       </SvgText>
@@ -164,28 +164,28 @@ function StampedScore({ value }: { value: number }) {
       accessible
       accessibilityLabel={`Kroo Score ${label}`}
     >
-      <Svg width="100%" height="100%" viewBox="0 0 112 58">
+      <Svg width='100%' height='100%' viewBox='0 0 112 58'>
         <Defs>
-          <Mask id="score-stamp-mask">
-            <Rect width="112" height="58" fill="black" />
+          <Mask id='score-stamp-mask'>
+            <Rect width='112' height='58' fill='black' />
             <SvgText
-              x="56"
-              y="47"
-              fill="white"
-              fontFamily="Lora_600SemiBold"
-              fontSize="46"
-              textAnchor="middle"
+              x='56'
+              y='47'
+              fill='white'
+              fontFamily='Lora_600SemiBold'
+              fontSize='46'
+              textAnchor='middle'
             >
               {label}
             </SvgText>
           </Mask>
         </Defs>
         <Rect
-          width="112"
-          height="58"
+          width='112'
+          height='58'
           fill={BrandColors.white}
           opacity={0.96}
-          mask="url(#score-stamp-mask)"
+          mask='url(#score-stamp-mask)'
         />
       </Svg>
     </View>
@@ -664,7 +664,7 @@ function WorldMap({
           }
           stroke={BrandColors.green}
           strokeWidth={0.7 / zoomLevel}
-          strokeLinejoin="round"
+          strokeLinejoin='round'
           onPress={() => setSelectedCountry(country)}
           accessibilityLabel={`Preview ${country.name}`}
         />
@@ -693,17 +693,17 @@ function WorldMap({
         <View style={styles.zoomableMap} collapsable={false}>
           <Animated.View
             style={[styles.zoomableMap, animatedTranslationStyle]}
-            pointerEvents="none"
+            pointerEvents='none'
           >
             <Animated.View
               style={[styles.zoomableMap, animatedScaleStyle]}
-              pointerEvents="none"
+              pointerEvents='none'
             >
               <Svg
-                width="100%"
-                height="100%"
+                width='100%'
+                height='100%'
                 viewBox={committedViewBox}
-                preserveAspectRatio="xMidYMid meet"
+                preserveAspectRatio='xMidYMid meet'
               >
                 <G>
                   {countryPaths}
@@ -717,7 +717,7 @@ function WorldMap({
       <Modal
         visible={selectedCountry !== null}
         transparent
-        animationType="slide"
+        animationType='slide'
         statusBarTranslucent
         onRequestClose={() => setSelectedCountry(null)}
       >
@@ -725,7 +725,7 @@ function WorldMap({
           <Pressable
             style={StyleSheet.absoluteFill}
             onPress={() => setSelectedCountry(null)}
-            accessibilityLabel="Close country preview"
+            accessibilityLabel='Close country preview'
           />
           {selectedCountry ? (
             <View style={styles.countrySheet}>
@@ -736,12 +736,12 @@ function WorldMap({
                     <Image
                       source={stampAssets[selectedCountry.code]}
                       style={styles.sheetStamp}
-                      contentFit="cover"
-                      contentPosition="center"
+                      contentFit='cover'
+                      contentPosition='center'
                     />
                   ) : (
                     <Ionicons
-                      name="earth-outline"
+                      name='earth-outline'
                       size={44}
                       color={BrandColors.copper}
                     />
@@ -757,7 +757,7 @@ function WorldMap({
                       <Image
                         source={require("@/assets/images/verified-seal.png")}
                         style={styles.sheetVerifiedSeal}
-                        contentFit="contain"
+                        contentFit='contain'
                       />
                     ) : null}
                     <Text style={styles.sheetVisitStatus}>
@@ -792,7 +792,7 @@ function WorldMap({
                   setSelectedCountry(null);
                   router.push(`/country/${countryCode}` as never);
                 }}
-                accessibilityRole="button"
+                accessibilityRole='button'
                 accessibilityLabel={`View full ${selectedCountry.name} country page`}
               >
                 <Text style={styles.sheetCountryButtonText}>
@@ -853,11 +853,7 @@ export default function HomeScreen() {
       );
       if (result.subscription) billing.updateEntitlement(result.subscription);
     } catch (error) {
-      setReferralError(
-        error instanceof Error
-          ? error.message
-          : "Could not check your invite code. Please try again.",
-      );
+      setReferralError("That code is incorrect. Please try again.");
       setValidatingReferral(false);
     }
   }, [billing, dispatch, welcomeName, referralCode, validatingReferral]);
@@ -1034,7 +1030,7 @@ export default function HomeScreen() {
               ]}
               numberOfLines={1}
               adjustsFontSizeToFit
-              ellipsizeMode="tail"
+              ellipsizeMode='tail'
             >
               {name || "Traveler"}
             </Text>
@@ -1042,42 +1038,42 @@ export default function HomeScreen() {
               <Image
                 source={require("@/assets/images/other/compass.png")}
                 style={styles.levelCompass}
-                contentFit="contain"
+                contentFit='contain'
               />
               <Text style={styles.levelText}>
                 {serverHome?.level ?? getKrooLevel(score)}
               </Text>
-              <InfoButton label="About Kroo Levels" onPress={openKrooLevels} />
+              <InfoButton label='About Kroo Levels' onPress={openKrooLevels} />
             </View>
           </View>
           <Image
             source={require("@/assets/images/other/globe.png")}
             style={[styles.globe, compact && styles.globeCompact]}
-            contentFit="contain"
+            contentFit='contain'
           />
           <Image
             source={require("@/assets/images/other/collect_letter.webp")}
             style={styles.heroTagline}
-            contentFit="contain"
+            contentFit='contain'
           />
         </View>
         <View style={styles.scoreCard}>
           <View style={styles.scoreLine}>
             <View style={styles.infoTitleRow}>
               <Text style={styles.scoreTitle}>KROO SCORE</Text>
-              <InfoButton label="About Kroo Score" onPress={openKrooScore} />
+              <InfoButton label='About Kroo Score' onPress={openKrooScore} />
             </View>
             <View style={styles.scoreCenter}>
               <Image
                 source={require("@/assets/images/other/leaf.png")}
                 style={styles.laurel}
-                contentFit="contain"
+                contentFit='contain'
               />
               <StampedScore value={Number(score)} />
               <Image
                 source={require("@/assets/images/other/leaf.png")}
                 style={[styles.laurel, { transform: [{ scaleX: -1 }] }]}
-                contentFit="contain"
+                contentFit='contain'
               />
             </View>
             <View style={styles.scoreBar}>
@@ -1127,11 +1123,11 @@ export default function HomeScreen() {
         <CityVisitSearch home />
         <View>
           <WorldMap visited={countryCodes} visits={visits} />
-          <View pointerEvents="none" style={styles.collectWorld}>
+          <View pointerEvents='none' style={styles.collectWorld}>
             <Image
               source={require("@/assets/images/other/compass.png")}
               style={{ width: 38, height: 38 }}
-              contentFit="contain"
+              contentFit='contain'
             />
             <Text style={styles.collectText}>{"COLLECT\nTHE WORLD"}</Text>
           </View>
@@ -1174,8 +1170,8 @@ export default function HomeScreen() {
 
       <Modal
         visible={showWelcome}
-        animationType="none"
-        presentationStyle="overFullScreen"
+        animationType='none'
+        presentationStyle='overFullScreen'
         transparent
         statusBarTranslucent
         navigationBarTranslucent
@@ -1183,7 +1179,7 @@ export default function HomeScreen() {
         <SafeAreaView style={styles.welcomeOverlay} edges={["left", "right"]}>
           <ImageBackground
             source={require("@/assets/images/other/welcome.jpg")}
-            resizeMode="cover"
+            resizeMode='cover'
             style={styles.welcomeSheet}
           >
             <ScrollView
@@ -1196,7 +1192,7 @@ export default function HomeScreen() {
                   paddingBottom: 20 + insets.bottom,
                 },
               ]}
-              keyboardShouldPersistTaps="handled"
+              keyboardShouldPersistTaps='handled'
               showsVerticalScrollIndicator={false}
             >
               <View style={styles.welcomeForm}>
@@ -1207,19 +1203,19 @@ export default function HomeScreen() {
                   and collect a lifetime of memories.
                 </Text>
                 <View style={styles.welcomeInputWrap}>
-                  <Ionicons name="person" size={16} color={BrandColors.ink} />
+                  <Ionicons name='person' size={16} color={BrandColors.ink} />
                   <TextInput
                     value={welcomeName}
                     onChangeText={setWelcomeName}
                     style={styles.welcomeInput}
-                    placeholder="First Name"
+                    placeholder='First Name'
                     placeholderTextColor={BrandColors.muted}
-                    autoCapitalize="words"
+                    autoCapitalize='words'
                   />
                 </View>
                 <View style={styles.welcomeInputWrap}>
                   <Ionicons
-                    name="key-outline"
+                    name='key-outline'
                     size={16}
                     color={BrandColors.ink}
                   />
@@ -1230,25 +1226,25 @@ export default function HomeScreen() {
                       setReferralError("");
                     }}
                     style={styles.welcomeInput}
-                    placeholder="Invite Code"
+                    placeholder='Password'
                     placeholderTextColor={BrandColors.muted}
-                    autoCapitalize="none"
+                    autoCapitalize='none'
                     autoCorrect={false}
-                    accessibilityLabel="Invite Code"
+                    accessibilityLabel='Password'
                     editable={!validatingReferral}
-                    returnKeyType="go"
+                    returnKeyType='go'
                     onSubmitEditing={() => void saveWelcomeName()}
                   />
                 </View>
                 {referralError ? (
-                  <Text accessibilityRole="alert" style={styles.welcomeBody}>
+                  <Text accessibilityRole='alert' style={styles.welcomeBody}>
                     {referralError}
                   </Text>
                 ) : null}
                 <PrimaryButton
                   style={styles.welcomeButton}
                   onPress={saveWelcomeName}
-                  accessibilityLabel="Validate invite code and join Kroo"
+                  accessibilityLabel='Verify password and join Kroo'
                   disabled={
                     !welcomeName.trim() ||
                     !referralCode.trim() ||
@@ -1276,7 +1272,7 @@ function InfoButton({
   return (
     <TouchableOpacity
       onPress={onPress}
-      accessibilityRole="button"
+      accessibilityRole='button'
       accessibilityLabel={label}
       hitSlop={8}
       style={styles.infoButton}
@@ -1288,18 +1284,18 @@ function InfoButton({
 
 function SaveProgressIcon() {
   return (
-    <Svg width={48} height={55} viewBox="0 0 80 92" fill="none">
+    <Svg width={48} height={55} viewBox='0 0 80 92' fill='none'>
       <G
-        stroke="#985b3b"
+        stroke='#985b3b'
         strokeWidth={3}
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        strokeLinecap='round'
+        strokeLinejoin='round'
       >
-        <Path d="M18 7.5C31 5.6 48.2 5 62.5 6.5c2.6.3 4.2 2.2 4.3 4.7l2.1 55.9c.1 2.7-1.5 4.8-4 5.3L20.5 78c-2.6.3-4.6-1.3-4.8-3.9L13.2 13c-.1-2.8 1.6-5 4.8-5.5Z" />
-        <Path d="M17 69.5c14.4-1.2 33.6-2.7 50.8-3.8M21 78l39 7.5c2.5.5 4.6-1.3 4.6-4.2v-8.4" />
+        <Path d='M18 7.5C31 5.6 48.2 5 62.5 6.5c2.6.3 4.2 2.2 4.3 4.7l2.1 55.9c.1 2.7-1.5 4.8-4 5.3L20.5 78c-2.6.3-4.6-1.3-4.8-3.9L13.2 13c-.1-2.8 1.6-5 4.8-5.5Z' />
+        <Path d='M17 69.5c14.4-1.2 33.6-2.7 50.8-3.8M21 78l39 7.5c2.5.5 4.6-1.3 4.6-4.2v-8.4' />
         <Circle cx={41} cy={34.5} r={16} />
-        <Path d="M25.4 34.5h31.2M41 18.5v32M30.5 22.8c4.5 4.1 16.6 4.1 21 0M30.5 46.2c4.5-4.1 16.6-4.1 21 0M41 18.5c-5 4.5-7.4 9.8-7.4 16S36 46 41 50.5M41 18.5c5 4.5 7.4 9.8 7.4 16S46 46 41 50.5" />
-        <Path d="M30 58.5h22" />
+        <Path d='M25.4 34.5h31.2M41 18.5v32M30.5 22.8c4.5 4.1 16.6 4.1 21 0M30.5 46.2c4.5-4.1 16.6-4.1 21 0M41 18.5c-5 4.5-7.4 9.8-7.4 16S36 46 41 50.5M41 18.5c5 4.5 7.4 9.8 7.4 16S46 46 41 50.5' />
+        <Path d='M30 58.5h22' />
       </G>
     </Svg>
   );
