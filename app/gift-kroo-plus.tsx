@@ -7,7 +7,7 @@ import {
   useKrooPlusBilling,
 } from "@/components/subscription-provider";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Alert,
@@ -30,6 +30,8 @@ export default function GiftKrooPlusScreen() {
   const [email, setEmail] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+
+  if (Platform.OS === "ios") return <Redirect href="/kroo-plus" />;
 
   const continueToPurchase = async () => {
     if (busy) return;

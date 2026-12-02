@@ -127,13 +127,15 @@ export default function ProfileScreen() {
     () =>
       profileSections.map((section) => ({
         ...section,
-        rows: section.rows.map((row) =>
-          row.id === "name"
-            ? { ...row, value: profile.name }
-            : row.id === "language"
-              ? { ...row, value: profile.language }
-              : row,
-        ),
+        rows: section.rows
+          .filter((row) => Platform.OS !== "ios" || row.id !== "gift-kroo-plus")
+          .map((row) =>
+            row.id === "name"
+              ? { ...row, value: profile.name }
+              : row.id === "language"
+                ? { ...row, value: profile.language }
+                : row,
+          ),
       })),
     [profile],
   );
