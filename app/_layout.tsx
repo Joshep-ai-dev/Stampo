@@ -23,13 +23,15 @@ import {
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, Easing, Platform, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 import { Provider } from "react-redux";
 
 import { SubscriptionProvider } from "@/components/subscription-provider";
+import { Text } from "@/components/app-text";
+import { PrimaryButton } from "@/components/primary-button";
 import { hydrateStore, store } from "@/store";
 
 SplashScreen.preventAutoHideAsync();
@@ -108,20 +110,20 @@ function AppAccess() {
           <Stack.Screen name="gift-kroo-plus" />
           <Stack.Screen name="kroo-plus" />
           <Stack.Screen name="profile" />
-          <Stack.Screen name="legal/[document]" />
           <Stack.Screen name="city/[id]" />
           <Stack.Screen name="collection/[id]" />
           <Stack.Screen name="country/[code]" />
           <Stack.Screen name="sight/[id]" />
           <Stack.Screen name="state/[countryCode]/[stateName]" />
         </Stack.Protected>
+        <Stack.Screen name="legal/[document]" />
       </Stack>
     </>
   );
 }
 
 export default function RootLayout() {
-  const [hydrated, setHydrated] = useState(false);
+  const [sessionStatus, setSessionStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [minimumSplashElapsed, setMinimumSplashElapsed] = useState(false);
   const [loaded, error] = useFonts({
     Caveat_400Regular,
@@ -147,12 +149,27 @@ export default function RootLayout() {
     return () => clearTimeout(timer);
   }, []);
 
-  useEffect(() => {
-    void hydrateStore().finally(() => setHydrated(true));
+  const restoreSession = useCallback(() => {
+    setSessionStatus("loading");
+    void hydrateStore().then(
+      () => setSessionStatus("ready"),
+      () => setSessionStatus("failed"),
+    );
   }, []);
+  useEffect(restoreSession, [restoreSession]);
 
-  if ((!loaded && !error) || !hydrated || !minimumSplashElapsed) {
+  if ((!loaded && !error) || sessionStatus === "loading" || !minimumSplashElapsed) {
     return <LoadingSplash />;
+  }
+  if (sessionStatus === "failed") {
+    return (
+      <View style={[styles.loadingSplash, styles.sessionError]}>
+        <Text accessibilityRole="alert" style={styles.sessionErrorText}>
+          Couldn’t connect to Kroo. Check your connection and try again.
+        </Text>
+        <PrimaryButton label="Try again" onPress={restoreSession} />
+      </View>
+    );
   }
 
   return (
@@ -177,5 +194,13 @@ const styles = StyleSheet.create({
   loadingCoin: {
     width: 250,
     height: 250,
+  },
+  sessionError: {
+    padding: 24,
+    gap: 16,
+  },
+  sessionErrorText: {
+    color: "#FFFFFF",
+    textAlign: "center",
   },
 });

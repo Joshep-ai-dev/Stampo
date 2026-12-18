@@ -739,7 +739,35 @@ function cityDetail(
   return cachedDetail(`city:${id}`, () => fetchCityDetail(id, fallback));
 }
 
+async function startMemberSession(path: string, data: Record<string, string>) {
+  const session = await request<AuthResponse>(path, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+  await storeAuthToken(session.token);
+  setApiToken(session.token);
+  return session.user;
+}
+
 export const api = {
+  signup: (name: string, email: string) =>
+    startMemberSession("/members/signup", { name, email }),
+  requestSignInCode: (email: string) =>
+    request<{ message: string }>("/members/sign-in/code", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+  verifySignInCode: (email: string, code: string) =>
+    startMemberSession("/members/sign-in/verify", { email, code }),
+  logout: async () => {
+    try {
+      await request<void>("/members/logout", { method: "POST" });
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.status !== 401) throw error;
+    }
+    await deleteStoredAuthToken();
+    setApiToken(null);
+  },
   joinWithReferral: async (name: string, code: string) => {
     const session = await request<
       AuthResponse & {
@@ -763,15 +791,6 @@ export const api = {
       "/invitations/claim",
       { method: "POST", body: JSON.stringify({ name }) },
     );
-    setApiToken(session.token);
-    await storeAuthToken(session.token);
-    return session.user;
-  },
-  resumeMembership: async (formattedKrooId: string) => {
-    const session = await request<AuthResponse>("/members/resume", {
-      method: "POST",
-      body: JSON.stringify({ krooId: formattedKrooId }),
-    });
     setApiToken(session.token);
     await storeAuthToken(session.token);
     return session.user;

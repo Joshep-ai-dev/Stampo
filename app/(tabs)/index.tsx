@@ -1,6 +1,6 @@
 import { responsiveFontSize } from "@/constants/responsive-typography";
 
-import { Text, TextInput } from "@/components/app-text";
+import { Text } from "@/components/app-text";
 import { Ionicons } from "@expo/vector-icons";
 import {
   getCountryDataList,
@@ -11,7 +11,6 @@ import { Image } from "expo-image";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ImageBackground,
   InteractionManager,
   Modal,
   Pressable,
@@ -34,7 +33,6 @@ import Animated, {
 } from "react-native-reanimated";
 import {
   SafeAreaView,
-  useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import Svg, {
   Circle,
@@ -49,8 +47,6 @@ import Svg, {
 import { BrandHeader } from "@/components/brand-header";
 import { CityVisitSearch } from "@/components/city-visit-search";
 import { InfoModal } from "@/components/info-modal";
-import { PrimaryButton } from "@/components/primary-button";
-import { useKrooPlusBilling } from "@/components/subscription-provider";
 import { TravelStats } from "@/components/travel-stats";
 import { BrandColors } from "@/constants/theme";
 import {
@@ -64,11 +60,6 @@ import { api } from "@/services/api";
 import { fetchCountryDetail } from "@/store/country-detail-slice";
 import { fetchHomeDashboard } from "@/store/dashboard-slice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import {
-  invitationAccepted,
-  membershipStarted,
-  nameChanged,
-} from "@/store/profile-slice";
 import {
   travelStateHydrated,
   type Visit,
@@ -808,9 +799,7 @@ function WorldMap({
 }
 
 export default function HomeScreen() {
-  const billing = useKrooPlusBilling();
-  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
+  const { width: screenWidth } = useWindowDimensions();
   const compact = screenWidth < 380;
   const dispatch = useAppDispatch();
   const visits = useAppSelector((x) => x.travel.visits);
@@ -829,34 +818,6 @@ export default function HomeScreen() {
     eyebrow?: string;
     footer?: string;
   } | null>(null);
-  const [welcomeName, setWelcomeName] = useState(name);
-  const [referralCode, setReferralCode] = useState("");
-  const [referralError, setReferralError] = useState("");
-  const [validatingReferral, setValidatingReferral] = useState(false);
-  const showWelcome = !isSignedIn || !name;
-  const saveWelcomeName = useCallback(async () => {
-    const trimmed = welcomeName.trim();
-    if (!trimmed || !referralCode.trim() || validatingReferral) return;
-    setValidatingReferral(true);
-    setReferralError("");
-    try {
-      const result = await api.joinWithReferral(trimmed, referralCode.trim());
-      dispatch(nameChanged(trimmed));
-      dispatch(invitationAccepted(result.accessToken));
-      dispatch(
-        membershipStarted({
-          userId: result.user.id,
-          krooId: result.user.krooId,
-          formattedKrooId: result.user.formattedKrooId,
-          emailOptIn: result.user.emailOptIn,
-        }),
-      );
-      if (result.subscription) billing.updateEntitlement(result.subscription);
-    } catch (error) {
-      setReferralError("That code is incorrect. Please try again.");
-      setValidatingReferral(false);
-    }
-  }, [billing, dispatch, welcomeName, referralCode, validatingReferral]);
   const refreshSignedInTravel = useCallback(async () => {
     const [visitsResult, travelStateResult] = await Promise.allSettled([
       api.listVisits(),
@@ -1168,97 +1129,6 @@ export default function HomeScreen() {
         onClose={() => setInfoModal(null)}
       />
 
-      <Modal
-        visible={showWelcome}
-        animationType='none'
-        presentationStyle='overFullScreen'
-        transparent
-        statusBarTranslucent
-        navigationBarTranslucent
-      >
-        <SafeAreaView style={styles.welcomeOverlay} edges={["left", "right"]}>
-          <ImageBackground
-            source={require("@/assets/images/other/welcome.jpg")}
-            resizeMode='cover'
-            style={styles.welcomeSheet}
-          >
-            <ScrollView
-              style={styles.welcomeSheetContent}
-              contentContainerStyle={[
-                styles.welcomeTextContent,
-                {
-                  minHeight: screenHeight,
-                  paddingTop: 20 + insets.top,
-                  paddingBottom: 20 + insets.bottom,
-                },
-              ]}
-              keyboardShouldPersistTaps='handled'
-              showsVerticalScrollIndicator={false}
-            >
-              <View style={styles.welcomeForm}>
-                <Text style={styles.welcomeWordmark}>Kroo</Text>
-                <Text style={styles.welcomeTagline}>Collect the world.</Text>
-                <Text style={styles.welcomeCopy}>
-                  Track your travels, discover new places{"\n"}
-                  and collect a lifetime of memories.
-                </Text>
-                <View style={styles.welcomeInputWrap}>
-                  <Ionicons name='person' size={16} color={BrandColors.ink} />
-                  <TextInput
-                    value={welcomeName}
-                    onChangeText={setWelcomeName}
-                    style={styles.welcomeInput}
-                    placeholder='First Name'
-                    placeholderTextColor={BrandColors.muted}
-                    autoCapitalize='words'
-                  />
-                </View>
-                <View style={styles.welcomeInputWrap}>
-                  <Ionicons
-                    name='key-outline'
-                    size={16}
-                    color={BrandColors.ink}
-                  />
-                  <TextInput
-                    value={referralCode}
-                    onChangeText={(value) => {
-                      setReferralCode(value);
-                      setReferralError("");
-                    }}
-                    style={styles.welcomeInput}
-                    placeholder='Password'
-                    placeholderTextColor={BrandColors.muted}
-                    autoCapitalize='none'
-                    autoCorrect={false}
-                    accessibilityLabel='Password'
-                    editable={!validatingReferral}
-                    returnKeyType='go'
-                    onSubmitEditing={() => void saveWelcomeName()}
-                  />
-                </View>
-                {referralError ? (
-                  <Text accessibilityRole='alert' style={styles.welcomeBody}>
-                    {referralError}
-                  </Text>
-                ) : null}
-                <PrimaryButton
-                  style={styles.welcomeButton}
-                  onPress={saveWelcomeName}
-                  accessibilityLabel='Verify password and join Kroo'
-                  disabled={
-                    !welcomeName.trim() ||
-                    !referralCode.trim() ||
-                    validatingReferral
-                  }
-                  label={
-                    validatingReferral ? "Verifying code..." : "Enter Kroo"
-                  }
-                />
-              </View>
-            </ScrollView>
-          </ImageBackground>
-        </SafeAreaView>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -1308,59 +1178,6 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 600,
     alignSelf: "center",
-  },
-  welcomeOverlay: {
-    flex: 1,
-    backgroundColor: BrandColors.surface,
-  },
-  welcomeSheet: {
-    width: "100%",
-    height: "100%",
-    overflow: "hidden",
-    backgroundColor: BrandColors.surface,
-  },
-  welcomeInputWrap: {
-    height: 44,
-    marginTop: 8,
-    paddingHorizontal: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: BrandColors.ink,
-    marginHorizontal: 30,
-  },
-  welcomeInput: {
-    flex: 1,
-    height: 44,
-    paddingHorizontal: 12,
-    fontFamily: "Lora_500Medium",
-    fontSize: responsiveFontSize(16),
-    color: BrandColors.ink,
-    textAlignVertical: "center",
-    writingDirection: "ltr",
-  },
-  welcomeButton: {
-    height: 44,
-    minHeight: 44,
-    marginTop: 8,
-    borderRadius: 12,
-    marginHorizontal: 30,
-    backgroundColor: "#0F3027",
-  },
-
-  welcomeSecondaryButton: {
-    minHeight: 42,
-    marginTop: 8,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  welcomeSecondaryText: {
-    fontFamily: "Lora_600SemiBold",
-    fontSize: responsiveFontSize(12),
-    letterSpacing: 0.8,
-    color: BrandColors.onDarkMuted,
   },
   badge: {
     position: "absolute",
@@ -1785,47 +1602,5 @@ const styles = StyleSheet.create({
     fontFamily: "Lora_500Medium",
     fontSize: responsiveFontSize(15),
     color: BrandColors.onDark,
-  },
-  welcomeSheetContent: {
-    width: "100%",
-  },
-  welcomeTextContent: {
-    flexGrow: 1,
-  },
-  welcomeForm: {
-    width: "100%",
-    marginTop: "auto",
-  },
-  welcomeBody: {
-    marginTop: 4,
-    fontFamily: "Lora_500Medium",
-    fontSize: responsiveFontSize(13),
-    lineHeight: responsiveFontSize(21),
-    color: "#B42318",
-    textAlign: "center",
-    marginHorizontal: 30,
-  },
-  welcomeWordmark: {
-    textAlign: "center",
-    fontFamily: "Lora_700Bold",
-    color: "#0F3027",
-    fontSize: responsiveFontSize(76),
-    lineHeight: responsiveFontSize(80),
-  },
-  welcomeTagline: {
-    textAlign: "center",
-    fontFamily: "Lora_700Bold",
-    color: BrandColors.copperDark,
-    fontSize: responsiveFontSize(28),
-    lineHeight: responsiveFontSize(32),
-  },
-  welcomeCopy: {
-    marginTop: 10,
-    marginHorizontal: 12,
-    textAlign: "center",
-    color: BrandColors.ink,
-    fontFamily: "Lora_500Medium",
-    fontSize: responsiveFontSize(15),
-    lineHeight: responsiveFontSize(22),
   },
 });

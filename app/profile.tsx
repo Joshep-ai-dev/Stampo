@@ -22,6 +22,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BrandColors } from "@/constants/theme";
 import { api } from "@/services/api";
+import { memberSignedOut } from "@/store";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   languageChanged,
@@ -68,7 +69,10 @@ const profileSections: readonly ProfileSection[] = [
   {
     id: "settings",
     title: "Settings",
-    rows: [{ id: "language", label: "Language", value: "English" }],
+    rows: [
+      { id: "language", label: "Language", value: "English" },
+      { id: "sign-out", label: "Sign out" },
+    ],
   },
   {
     id: "legal",
@@ -123,12 +127,14 @@ export default function ProfileScreen() {
   const profile = useAppSelector((state) => state.profile);
   const [activeRow, setActiveRow] = useState<ProfileRow | null>(null);
   const [draft, setDraft] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
   const sections = useMemo(
     () =>
       profileSections.map((section) => ({
         ...section,
         rows: section.rows
           .filter((row) => Platform.OS !== "ios" || row.id !== "gift-kroo-plus")
+          .filter((row) => row.id !== "sign-out" || profile.isSignedIn)
           .map((row) =>
             row.id === "name"
               ? { ...row, value: profile.name }
@@ -141,6 +147,16 @@ export default function ProfileScreen() {
   );
 
   const openRow = (row: ProfileRow) => {
+    if (row.id === "sign-out") {
+      if (signingOut) return;
+      setSigningOut(true);
+      void api.logout().then(() => {
+        dispatch(memberSignedOut());
+      }).catch((error: unknown) => {
+        Alert.alert("Couldn’t sign out", error instanceof Error ? error.message : "Please try again.");
+      }).finally(() => setSigningOut(false));
+      return;
+    }
     if (row.id === "kroo-plus") {
       router.push("/kroo-plus" as never);
       return;

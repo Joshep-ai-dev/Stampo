@@ -10,14 +10,49 @@ const compiled = ts.transpileModule(readFileSync(filename, "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText;
 const apiModule = new Module(filename);
-apiModule.require = () => ({
-  storeAuthToken: async () => {},
-  getStoredAuthToken: async () => null,
-  deleteStoredAuthToken: async () => {},
+let storedToken = null;
+apiModule.require = (name) => name === "react-native" ? { Platform: { OS: "android" } } : ({
+  storeAuthToken: async (token) => { storedToken = token; },
+  getStoredAuthToken: async () => storedToken,
+  deleteStoredAuthToken: async () => { storedToken = null; },
 });
 apiModule._compile(compiled, filename);
 const { api, ApiError } = apiModule.exports;
 
+test("signup and email sign-in persist a session for the same Passport", async () => {
+  const originalFetch = globalThis.fetch;
+  const user = { id: "member-1", name: "Avery", email: "avery@example.com" };
+  const calls = [];
+  try {
+    globalThis.fetch = async (url, options) => {
+      const path = new URL(url).pathname.split("/members/")[1];
+      calls.push({ path, authorization: options.headers.Authorization });
+      if (path === "logout") return new Response(null, { status: 204 });
+      if (path === "sign-in/code") return Response.json({ message: "Check your email" });
+      if (path === "current") return Response.json(user);
+      return Response.json({ user, token: path === "signup" ? "signup-token" : "sign-in-token" });
+    };
+
+    assert.deepEqual(await api.signup(user.name, user.email), user);
+    assert.equal(storedToken, "signup-token");
+    assert.deepEqual(await api.restoreSession(), user);
+    await api.logout();
+    assert.equal(storedToken, null);
+    await api.requestSignInCode(user.email);
+    assert.deepEqual(await api.verifySignInCode(user.email, "123456"), user);
+    assert.equal(storedToken, "sign-in-token");
+    assert.deepEqual(calls, [
+      { path: "signup", authorization: undefined },
+      { path: "current", authorization: "Bearer signup-token" },
+      { path: "logout", authorization: "Bearer signup-token" },
+      { path: "sign-in/code", authorization: undefined },
+      { path: "sign-in/verify", authorization: undefined },
+    ]);
+    await api.logout();
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
 test("API handles JSON and HTML responses without exposing parser errors", async () => {
   const originalFetch = globalThis.fetch;
   try {

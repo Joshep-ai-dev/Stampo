@@ -12,7 +12,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
   useWindowDimensions,
   View,
@@ -27,7 +26,6 @@ import {
 import { responsiveFontSize } from "@/constants/responsive-typography";
 import { BrandColors } from "@/constants/theme";
 import { calculateKrooScoreFromVisits } from "@/data/kroo-score";
-import { api } from "@/services/api";
 import { fetchHomeDashboard } from "@/store/dashboard-slice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
@@ -96,8 +94,6 @@ export default function KrooPlusScreen() {
   const isPlus = useAppSelector((state) => state.subscription.isKrooPlus);
   const [plan, setPlan] = useState<"monthly" | "annual">("annual");
   const [busy, setBusy] = useState(false);
-  const [giftCode, setGiftCode] = useState("");
-  const [redeemingGift, setRedeemingGift] = useState(false);
   const [selected, setSelected] = useState<Destination | null>(null);
   const localKrooScore = useMemo(
     () =>
@@ -152,35 +148,6 @@ export default function KrooPlusScreen() {
         </ScrollView>
       </SafeAreaView>
     );
-
-  const redeemGift = async () => {
-    if (redeemingGift || busy || !giftCode.trim()) return;
-    if (!isSignedIn) {
-      Alert.alert(
-        "Sign in required",
-        "Join or sign into Kroo before redeeming your gift.",
-      );
-      return;
-    }
-    setRedeemingGift(true);
-    try {
-      const entitlement = await api.redeemMembershipGift(giftCode.trim());
-      billing.updateEntitlement(entitlement);
-      setGiftCode("");
-      void dispatch(fetchHomeDashboard());
-      Alert.alert(
-        "Gift redeemed",
-        `Your Kroo+ gift is active${entitlement.expiresAt ? ` until ${new Date(entitlement.expiresAt).toLocaleDateString()}` : ""}. No payment or recurring subscription is required.`,
-      );
-    } catch (error) {
-      Alert.alert(
-        "Couldn’t redeem gift",
-        error instanceof Error ? error.message : "Please try again.",
-      );
-    } finally {
-      setRedeemingGift(false);
-    }
-  };
 
   const purchase = async () => {
     if (busy) return;
@@ -398,33 +365,6 @@ export default function KrooPlusScreen() {
               }
             />
           </>
-        )}
-        {!isPlus && Platform.OS !== "ios" && (
-          <View style={s.giftRedeemPanel}>
-            <Text style={s.giftRedeemTitle}>Have a Kroo+ gift code?</Text>
-            <Text style={s.giftRedeemCopy}>
-              Enter your code to redeem your gift
-            </Text>
-            <TextInput
-              style={s.giftCodeInput}
-              value={giftCode}
-              onChangeText={setGiftCode}
-              placeholder='Enter gift code'
-              placeholderTextColor={BrandColors.onDarkMuted}
-              accessibilityLabel='Gift code'
-              autoCapitalize='characters'
-              autoCorrect={false}
-              maxLength={64}
-              editable={!redeemingGift}
-              returnKeyType='done'
-              onSubmitEditing={() => void redeemGift()}
-            />
-            <PrimaryButton
-              label={redeemingGift ? "Redeeming…" : "Redeem gift"}
-              onPress={() => void redeemGift()}
-              disabled={redeemingGift || busy || !giftCode.trim()}
-            />
-          </View>
         )}
         {!isPlus && (
           <>
@@ -666,35 +606,6 @@ function Plan({
 }
 
 const s = StyleSheet.create({
-  giftRedeemPanel: {
-    marginVertical: 16,
-    marginHorizontal: 12,
-    gap: 12,
-    borderTopWidth: 1,
-    borderColor: BrandColors.greenPanel,
-    paddingTop: 8,
-  },
-  giftRedeemTitle: {
-    textAlign: "center",
-    color: BrandColors.onDark,
-    fontFamily: "Lora_700Bold",
-    fontSize: responsiveFontSize(20),
-  },
-  giftRedeemCopy: {
-    textAlign: "center",
-    color: BrandColors.onDarkMuted,
-    fontSize: responsiveFontSize(14),
-  },
-  giftCodeInput: {
-    textAlign: "center",
-    minHeight: 48,
-    borderWidth: 1,
-    borderColor: BrandColors.onDarkMuted,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    color: BrandColors.onDark,
-    fontSize: responsiveFontSize(16),
-  },
   safe: { flex: 1, backgroundColor: BrandColors.canvas },
   content: { paddingBottom: 26 },
   memberGift: {
