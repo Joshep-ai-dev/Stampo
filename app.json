@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kroo",
     "slug": "Kroo",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "kroo",
@@ -13,7 +13,6 @@
       "url": "https://u.expo.dev/bce30208-bb4d-4f6b-9e4d-2f3eb2d0e051"
     },
     "ios": {
-      "version": "1.0.1",
       "bundleIdentifier": "com.krootravel.kroo",
       "supportsTablet": true,
       "icon": "./assets/images/icon.png",
@@ -27,6 +26,8 @@
       }
     },
     "android": {
+      "version": "1.0.0",
+      "runtimeVersion": "1.0.0",
       "versionCode": 13,
       "softwareKeyboardLayoutMode": "pan",
       "icon": "./assets/images/icon.png",
@@ -89,8 +90,6 @@
       }
     },
     "owner": "darkhorse9372",
-    "runtimeVersion": {
-      "policy": "appVersion"
-    }
+    "runtimeVersion": "1.0.1"
   }
 }
