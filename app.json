@@ -13,6 +13,7 @@
       "url": "https://u.expo.dev/bce30208-bb4d-4f6b-9e4d-2f3eb2d0e051"
     },
     "ios": {
+      "version": "1.0.1",
       "bundleIdentifier": "com.krootravel.kroo",
       "supportsTablet": true,
       "icon": "./assets/images/icon.png",
