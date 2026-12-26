@@ -65,7 +65,7 @@ export default function WelcomeScreen() {
 
   return (
     <ImageBackground
-      source={require("@/assets/images/other/welcome.jpg")}
+      source={require("@/assets/images/other/welcome-small-passport.jpg")}
       resizeMode='cover'
       style={styles.welcomeSheet}
     >
@@ -97,23 +97,6 @@ export default function WelcomeScreen() {
                   autoCapitalize='words'
                   autoComplete='given-name'
                   maxLength={80}
-                  editable={!submitting}
-                />
-              </View>
-            )}
-            {authStep === "signup" && (
-              <View style={styles.welcomeInputWrap}>
-                <Ionicons name='gift-outline' size={16} color={BrandColors.ink} />
-                <TextInput
-                  value={referralCode}
-                  onChangeText={setReferralCode}
-                  style={styles.welcomeInput}
-                  placeholder='Referral code (optional)'
-                  placeholderTextColor={BrandColors.muted}
-                  accessibilityLabel='Referral code (optional)'
-                  autoCapitalize='none'
-                  autoCorrect={false}
-                  maxLength={200}
                   editable={!submitting}
                 />
               </View>
@@ -167,6 +150,23 @@ export default function WelcomeScreen() {
                   editable={!submitting}
                   returnKeyType='go'
                   onSubmitEditing={() => void submitAuth()}
+                />
+              </View>
+            )}
+            {authStep === "signup" && (
+              <View style={styles.welcomeInputWrap}>
+                <Ionicons name='gift-outline' size={16} color={BrandColors.ink} />
+                <TextInput
+                  value={referralCode}
+                  onChangeText={setReferralCode}
+                  style={styles.welcomeInput}
+                  placeholder='Referral code (optional)'
+                  placeholderTextColor={BrandColors.muted}
+                  accessibilityLabel='Referral code (optional)'
+                  autoCapitalize='none'
+                  autoCorrect={false}
+                  maxLength={200}
+                  editable={!submitting}
                 />
               </View>
             )}
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   },
   welcomeInputWrap: {
     height: 44,
-    marginTop: 8,
+    marginTop: 5,
     paddingHorizontal: 16,
     flexDirection: "row",
     alignItems: "center",
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
   welcomeButton: {
     height: 44,
     minHeight: 44,
-    marginTop: 8,
+    marginTop: 6,
     borderRadius: 12,
     marginHorizontal: 30,
     backgroundColor: "#0F3027",
@@ -334,23 +334,23 @@ const styles = StyleSheet.create({
     textShadowColor: "rgba(255, 241, 214, 0.75)",
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,
-    fontSize: responsiveFontSize(76),
-    lineHeight: responsiveFontSize(80),
+    fontSize: responsiveFontSize(64),
+    lineHeight: responsiveFontSize(68),
   },
   welcomeTagline: {
     textAlign: "center",
     fontFamily: "Lora_700Bold",
     color: BrandColors.copperDark,
-    fontSize: responsiveFontSize(28),
-    lineHeight: responsiveFontSize(32),
+    fontSize: responsiveFontSize(25),
+    lineHeight: responsiveFontSize(29),
   },
   welcomeCopy: {
-    marginTop: 10,
+    marginTop: 6,
     marginHorizontal: 12,
     textAlign: "center",
     color: BrandColors.ink,
     fontFamily: "Lora_500Medium",
     fontSize: responsiveFontSize(15),
-    lineHeight: responsiveFontSize(22),
+    lineHeight: responsiveFontSize(20),
   },
 });
