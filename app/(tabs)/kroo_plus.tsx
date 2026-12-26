@@ -23,6 +23,7 @@ import {
 import { responsiveFontSize } from "@/constants/responsive-typography";
 import { BrandColors } from "@/constants/theme";
 import { calculateKrooScoreFromVisits } from "@/data/kroo-score";
+import { api } from "@/services/api";
 import { fetchHomeDashboard } from "@/store/dashboard-slice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
@@ -45,6 +46,7 @@ export default function KrooPlusScreen() {
   const isPlus = useAppSelector((state) => state.subscription.isKrooPlus);
   const [plan, setPlan] = useState<"monthly" | "annual">("annual");
   const [busy, setBusy] = useState(false);
+  const [referralTotal, setReferralTotal] = useState<number | null>(null);
   const localKrooScore = useMemo(
     () =>
       calculateKrooScoreFromVisits(
@@ -56,7 +58,18 @@ export default function KrooPlusScreen() {
   );
   useFocusEffect(
     useCallback(() => {
-      if (isSignedIn) void dispatch(fetchHomeDashboard());
+      let active = true;
+      if (isSignedIn) {
+        void dispatch(fetchHomeDashboard());
+        void api.referrals().then(({ total }) => {
+          if (active) setReferralTotal(total);
+        }).catch(() => {
+          if (active) setReferralTotal(null);
+        });
+      } else {
+        setReferralTotal(null);
+      }
+      return () => { active = false; };
     }, [dispatch, isSignedIn]),
   );
   const challenge = dashboard?.challengeProgress;
@@ -65,7 +78,7 @@ export default function KrooPlusScreen() {
   const krooIq = challenge?.krooIqScore ?? 0;
   const referrals = isPlus
     ? (challenge?.referralCount ?? 0)
-    : (challenge?.lifetimeReferralCount ?? 0);
+    : (referralTotal ?? challenge?.lifetimeReferralCount ?? 0);
   const deadlineLabel = challenge?.deadlineAt
     ? new Date(challenge.deadlineAt).toLocaleDateString(undefined, {
         year: "numeric",
