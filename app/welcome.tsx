@@ -14,6 +14,7 @@ export default function WelcomeScreen() {
   const router = useRouter();
   const [welcomeName, setWelcomeName] = useState("");
   const [email, setEmail] = useState("");
+  const [referralCode, setReferralCode] = useState("");
   const [code, setCode] = useState("");
   const [authStep, setAuthStep] = useState<"signup" | "email" | "code">(
     "signup",
@@ -42,7 +43,7 @@ export default function WelcomeScreen() {
       }
       const user =
         authStep === "signup"
-          ? await api.signup(welcomeName.trim(), address)
+          ? await api.signup(welcomeName.trim(), address, referralCode.trim())
           : await api.verifySignInCode(address, code);
       await loadMemberSession(user);
     } catch (error) {
@@ -96,6 +97,23 @@ export default function WelcomeScreen() {
                   autoCapitalize='words'
                   autoComplete='given-name'
                   maxLength={80}
+                  editable={!submitting}
+                />
+              </View>
+            )}
+            {authStep === "signup" && (
+              <View style={styles.welcomeInputWrap}>
+                <Ionicons name='gift-outline' size={16} color={BrandColors.ink} />
+                <TextInput
+                  value={referralCode}
+                  onChangeText={setReferralCode}
+                  style={styles.welcomeInput}
+                  placeholder='Referral code (optional)'
+                  placeholderTextColor={BrandColors.muted}
+                  accessibilityLabel='Referral code (optional)'
+                  autoCapitalize='none'
+                  autoCorrect={false}
+                  maxLength={200}
                   editable={!submitting}
                 />
               </View>

@@ -750,8 +750,12 @@ async function startMemberSession(path: string, data: Record<string, string>) {
 }
 
 export const api = {
-  signup: (name: string, email: string) =>
-    startMemberSession("/members/signup", { name, email }),
+  signup: (name: string, email: string, referralCode?: string) =>
+    startMemberSession("/members/signup", {
+      name,
+      email,
+      ...(referralCode?.trim() ? { referralCode: referralCode.trim() } : {}),
+    }),
   requestSignInCode: (email: string) =>
     request<{ message: string }>("/members/sign-in/code", {
       method: "POST",

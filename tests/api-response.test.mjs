@@ -26,14 +26,14 @@ test("signup and email sign-in persist a session for the same Passport", async (
   try {
     globalThis.fetch = async (url, options) => {
       const path = new URL(url).pathname.split("/members/")[1];
-      calls.push({ path, authorization: options.headers.Authorization });
+      calls.push({ path, authorization: options.headers.Authorization, ...(path === "signup" ? { body: JSON.parse(options.body) } : {}) });
       if (path === "logout") return new Response(null, { status: 204 });
       if (path === "sign-in/code") return Response.json({ message: "Check your email" });
       if (path === "current") return Response.json(user);
       return Response.json({ user, token: path === "signup" ? "signup-token" : "sign-in-token" });
     };
 
-    assert.deepEqual(await api.signup(user.name, user.email), user);
+    assert.deepEqual(await api.signup(user.name, user.email, " INVITE123 "), user);
     assert.equal(storedToken, "signup-token");
     assert.deepEqual(await api.restoreSession(), user);
     await api.logout();
@@ -42,7 +42,7 @@ test("signup and email sign-in persist a session for the same Passport", async (
     assert.deepEqual(await api.verifySignInCode(user.email, "123456"), user);
     assert.equal(storedToken, "sign-in-token");
     assert.deepEqual(calls, [
-      { path: "signup", authorization: undefined },
+      { path: "signup", authorization: undefined, body: { name: user.name, email: user.email, referralCode: "INVITE123" } },
       { path: "current", authorization: "Bearer signup-token" },
       { path: "logout", authorization: "Bearer signup-token" },
       { path: "sign-in/code", authorization: undefined },
