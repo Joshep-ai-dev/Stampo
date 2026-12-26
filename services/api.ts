@@ -153,6 +153,7 @@ export type HomeDashboard = {
     krooIqTarget: number;
     krooIqQualified: boolean;
     referralCount: number;
+    lifetimeReferralCount: number;
     referralTarget: number;
     referralsQualified: boolean;
     qualified: boolean;

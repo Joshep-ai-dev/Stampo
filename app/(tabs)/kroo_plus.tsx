@@ -2,14 +2,11 @@ import { Text } from "@/components/app-text";
 import { PrimaryButton } from "@/components/primary-button";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import {
   Alert,
-  Modal,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
@@ -33,52 +30,6 @@ const HERO = require("@/assets/images/other/top image.webp");
 const HERO_PLUS = require("@/assets/images/other/top image plus.webp");
 const MEMBER_GIFT_CARD = require("@/assets/images/other/kroo card.webp");
 
-const destinations = [
-  {
-    name: "Bora Bora",
-    place: "French Polynesia",
-    description:
-      "Escape to an overwater paradise of turquoise lagoons, private villas, and breathtaking island beauty.",
-    image: require("@/assets/images/vacation/Bora Bora.webp"),
-  },
-  {
-    name: "Amalfi Coast",
-    place: "Italy",
-    description:
-      "Live the Italian dream with cliffside luxury, Mediterranean cuisine, private boat trips, and spectacular sunsets.",
-    image: require("@/assets/images/vacation/Amalfi Coast.webp"),
-  },
-  {
-    name: "Kyoto",
-    place: "Japan",
-    description:
-      "Discover timeless Japan through ancient temples, bamboo forests, traditional ryokans, and unforgettable cuisine.",
-    image: require("@/assets/images/vacation/Kyoto.webp"),
-  },
-  {
-    name: "Santorini",
-    place: "Greece",
-    description:
-      "Indulge in a cliffside escape of whitewashed villages, brilliant blue seas, and legendary Aegean sunsets.",
-    image: require("@/assets/images/vacation/Santorini.webp"),
-  },
-  {
-    name: "Serengeti",
-    place: "Tanzania",
-    description:
-      "Embark on the ultimate luxury safari amid endless savannahs and some of Africa's most spectacular wildlife.",
-    image: require("@/assets/images/vacation/Serengeti.webp"),
-  },
-  {
-    name: "$1,000 Dream Vacation Cash",
-    place: "Your dream, your choice",
-    description:
-      "Here's $1,000 to turn your dream destination into your next adventure.",
-    image: require("@/assets/images/vacation/Cash.webp"),
-  },
-] as const;
-type Destination = (typeof destinations)[number];
-
 export default function KrooPlusScreen() {
   const { width } = useWindowDimensions();
   const router = useRouter();
@@ -94,7 +45,6 @@ export default function KrooPlusScreen() {
   const isPlus = useAppSelector((state) => state.subscription.isKrooPlus);
   const [plan, setPlan] = useState<"monthly" | "annual">("annual");
   const [busy, setBusy] = useState(false);
-  const [selected, setSelected] = useState<Destination | null>(null);
   const localKrooScore = useMemo(
     () =>
       calculateKrooScoreFromVisits(
@@ -113,7 +63,9 @@ export default function KrooPlusScreen() {
   const krooScore =
     (isSignedIn ? dashboard?.score : undefined) ?? localKrooScore;
   const krooIq = challenge?.krooIqScore ?? 0;
-  const referrals = challenge?.referralCount ?? 0;
+  const referrals = isPlus
+    ? (challenge?.referralCount ?? 0)
+    : (challenge?.lifetimeReferralCount ?? 0);
   const deadlineLabel = challenge?.deadlineAt
     ? new Date(challenge.deadlineAt).toLocaleDateString(undefined, {
         year: "numeric",
@@ -263,41 +215,6 @@ export default function KrooPlusScreen() {
               Complete requirements by {deadlineLabel}.
             </Text>
           )}
-        </View>
-
-        <View style={s.vacations}>
-          <View style={s.sectionRow}>
-            <Text style={s.lightHeading}>What&apos;s Your Dream Vacation</Text>
-          </View>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={s.destinationRow}
-          >
-            {destinations.map((item) => (
-              <TouchableOpacity
-                key={item.name}
-                style={s.destinationCard}
-                onPress={() => setSelected(item)}
-              >
-                <Image
-                  source={item.image}
-                  style={s.destinationImage}
-                  contentFit='cover'
-                  cachePolicy='memory-disk'
-                  transition={120}
-                />
-                <LinearGradient
-                  colors={["transparent", "rgba(0, 20, 14, 0.6)"]}
-                  locations={[0, 0.72]}
-                  style={s.destinationText}
-                >
-                  <Text style={s.destinationName}>{item.name}</Text>
-                  <Text style={s.destinationPlace}>{item.place}</Text>
-                </LinearGradient>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
         </View>
 
         {!isPlus && (
@@ -494,47 +411,6 @@ export default function KrooPlusScreen() {
           apply.
         </Text>
       </ScrollView>
-      <Modal
-        transparent
-        animationType='slide'
-        visible={Boolean(selected)}
-        onRequestClose={() => setSelected(null)}
-        statusBarTranslucent
-        navigationBarTranslucent
-      >
-        <View style={s.modalRoot}>
-          <Pressable style={s.backdrop} onPress={() => setSelected(null)} />
-          <View style={s.sheet}>
-            {selected && (
-              <>
-                <TouchableOpacity
-                  style={s.close}
-                  onPress={() => setSelected(null)}
-                >
-                  <Ionicons name='close' size={22} color={BrandColors.onDark} />
-                </TouchableOpacity>
-                <Image
-                  source={selected.image}
-                  style={s.sheetImage}
-                  contentFit='cover'
-                  cachePolicy='memory-disk'
-                  priority='high'
-                  transition={120}
-                />
-                <Text style={s.sheetTitle}>{selected.name}</Text>
-                <Text style={s.sheetPlace}>{selected.place}</Text>
-                <Text style={s.sheetDescription}>{selected.description}</Text>
-                {/* <TouchableOpacity
-                  style={s.cta}
-                  onPress={() => setSelected(null)}
-                >
-                  <Text style={s.ctaText}>SELECT THIS DESTINATION</Text>
-                </TouchableOpacity> */}
-              </>
-            )}
-          </View>
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -828,64 +704,6 @@ const s = StyleSheet.create({
     fontSize: responsiveFontSize(13),
     color: BrandColors.onDarkMuted,
   },
-  vacations: {
-    paddingTop: 10,
-    paddingBottom: 13,
-    backgroundColor: "#F7EFE1",
-  },
-  sectionRow: {
-    paddingHorizontal: 14,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    flexWrap: "wrap",
-    columnGap: 12,
-    rowGap: 6,
-  },
-  lightHeading: {
-    flexShrink: 1,
-    fontFamily: "Lora_700Bold",
-    fontSize: responsiveFontSize(16),
-    color: BrandColors.ink,
-  },
-  destinationRow: { paddingHorizontal: 14, paddingTop: 9, gap: 9 },
-  destinationCard: {
-    width: 160,
-    height: 120,
-    overflow: "hidden",
-    borderRadius: 8,
-    backgroundColor: BrandColors.green,
-  },
-  destinationImage: { ...StyleSheet.absoluteFillObject },
-
-  destinationText: {
-    position: "absolute",
-    right: 0,
-    bottom: -1,
-    left: 0,
-    paddingTop: 24,
-    paddingHorizontal: 8,
-    paddingBottom: 8,
-  },
-  destinationName: {
-    fontFamily: "Lora_700Bold",
-    fontSize: responsiveFontSize(13),
-    color: BrandColors.white,
-    textShadowColor: "rgba(0, 0, 0, 1)",
-    textShadowOffset: { width: 1, height: 2 },
-    textShadowRadius: 16,
-  },
-  destinationPlace: {
-    marginTop: 4,
-    fontFamily: "Roboto_400Arial",
-    fontSize: responsiveFontSize(9),
-    letterSpacing: 1.8,
-    textTransform: "uppercase",
-    color: BrandColors.white,
-    textShadowColor: "rgba(0, 0, 0, 1)",
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 16,
-  },
   darkHeading: {
     marginTop: 16,
     textAlign: "center",
@@ -1002,38 +820,6 @@ const s = StyleSheet.create({
     paddingHorizontal: 8,
   },
   underline: { textDecorationLine: "underline" },
-  modalRoot: { flex: 1, justifyContent: "flex-end" },
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(0,0,0,.65)",
-  },
-  sheet: {
-    padding: 22,
-    paddingBottom: 34,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    backgroundColor: BrandColors.greenDeep,
-  },
-  close: { alignSelf: "flex-end", padding: 6 },
-  sheetImage: { width: "100%", height: 190, borderRadius: 14 },
-  sheetTitle: {
-    marginTop: 16,
-    fontFamily: "Lora_700Bold",
-    fontSize: responsiveFontSize(24),
-    color: BrandColors.onDark,
-  },
-  sheetPlace: {
-    marginTop: 3,
-    fontFamily: "Lora_400Regular",
-    color: BrandColors.onDarkMuted,
-  },
-  sheetDescription: {
-    marginTop: 12,
-    fontFamily: "Lora_400Regular",
-    fontSize: responsiveFontSize(15),
-    lineHeight: responsiveFontSize(22),
-    color: BrandColors.onDark,
-  },
   visitHead: {
     padding: 18,
     flexDirection: "row",
