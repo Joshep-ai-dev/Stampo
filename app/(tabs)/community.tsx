@@ -152,7 +152,16 @@ export default function CommunityScreen() {
     useCallback(() => {
       if (isSignedIn) void dispatch(fetchHomeDashboard());
       void load();
-    }, [dispatch, isSignedIn, load]),
+      let currentDay = new Date().toDateString();
+      const refreshOnNewDay = setInterval(() => {
+        const day = new Date().toDateString();
+        if (day !== currentDay) {
+          currentDay = day;
+          void load();
+        }
+      }, 60_000);
+      return () => clearInterval(refreshOnNewDay);
+    }, [dispatch, isSignedIn, isKrooPlus, load]),
   );
 
   const confirm = async () => {

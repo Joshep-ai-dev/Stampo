@@ -29,7 +29,6 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
 const HERO = require("@/assets/images/other/top image.webp");
 const HERO_PLUS = require("@/assets/images/other/top image plus.webp");
-const MEMBER_GIFT_CARD = require("@/assets/images/other/kroo card.webp");
 
 export default function KrooPlusScreen() {
   const { width } = useWindowDimensions();
@@ -325,80 +324,6 @@ export default function KrooPlusScreen() {
           </>
         )}
 
-        {isPlus && Platform.OS !== "ios" && (
-          <View style={s.memberGift}>
-            <View style={s.memberGiftCardPanel}>
-              <Image
-                source={MEMBER_GIFT_CARD}
-                style={s.memberGiftCardImage}
-                contentFit='contain'
-                cachePolicy='memory-disk'
-                accessibilityLabel='Kroo+ membership gift card'
-              />
-              <View style={s.memberGiftCardCopy}>
-                <Text style={s.memberGiftCardTitle}>
-                  The Perfect Gift for Any Traveler
-                </Text>
-                <Text style={s.memberGiftCardDescription}>
-                  Give your friends and family the gift of Kroo+. It’s the
-                  ultimate way to inspire adventure, build knowledge, and
-                  explore the world together.
-                </Text>
-              </View>
-            </View>
-            <View style={s.memberGiftBenefits}>
-              {[
-                [
-                  "globe-outline",
-                  "Track Your Travels",
-                  "Collect stamps, earn points, and level up.",
-                ],
-                [
-                  "bulb-outline",
-                  "Kroo IQ",
-                  "Access daily lessons and boost your knowledge.",
-                ],
-                [
-                  "trophy-outline",
-                  "Exclusive Challenges",
-                  "Join special events and competitions.",
-                ],
-                [
-                  "star-outline",
-                  "Member Benefits",
-                  "Unlock unique experiences and rewards worldwide.",
-                ],
-              ].map(([icon, title, copy], index) => (
-                <View
-                  key={title}
-                  style={[
-                    s.memberGiftBenefit,
-                    index === 3 && s.memberGiftBenefitLast,
-                  ]}
-                >
-                  <Ionicons
-                    name={icon as never}
-                    size={33}
-                    color={BrandColors.copper}
-                  />
-                  <Text style={s.memberGiftBenefitTitle}>{title}</Text>
-                  <Text style={s.memberGiftBenefitCopy}>{copy}</Text>
-                </View>
-              ))}
-            </View>
-            <PrimaryButton
-              label='Gift Kroo+'
-              onPress={() =>
-                router.push("/gift-kroo-plus?plan=annual" as never)
-              }
-              style={s.memberGiftButton}
-            />
-            <Text style={s.memberGiftNote}>
-              A Kroo+ membership makes the perfect gift{"\n"}and lasts for a
-              full year.
-            </Text>
-          </View>
-        )}
         <Text style={s.legal}>
           By continuing, you agree to our{" "}
           <Text
@@ -497,80 +422,6 @@ function Plan({
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BrandColors.canvas },
   content: { paddingBottom: 26 },
-  memberGift: {
-    marginTop: 20,
-    backgroundColor: BrandColors.green,
-  },
-  memberGiftCardPanel: {
-    marginHorizontal: 12,
-    marginTop: 14,
-    paddingHorizontal: 4,
-    paddingVertical: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: BrandColors.copper,
-    borderRadius: 16,
-  },
-  memberGiftCardImage: { width: "40%", aspectRatio: 1.44 },
-  memberGiftCardCopy: { flex: 1, paddingHorizontal: 4 },
-  memberGiftCardTitle: {
-    color: BrandColors.white,
-    fontFamily: "Lora_700Bold",
-    fontSize: responsiveFontSize(22),
-    lineHeight: responsiveFontSize(26),
-  },
-  memberGiftCardDescription: {
-    marginTop: 7,
-    color: BrandColors.white,
-    fontFamily: "Lora_400Regular",
-    fontSize: responsiveFontSize(13),
-    lineHeight: responsiveFontSize(17),
-  },
-  memberGiftBenefits: {
-    marginTop: 16,
-    paddingHorizontal: 10,
-    flexDirection: "row",
-  },
-  memberGiftBenefit: {
-    flex: 1,
-    minWidth: 0,
-    minHeight: 130,
-    paddingHorizontal: 2,
-    alignItems: "center",
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderRightColor: BrandColors.paleGreen,
-  },
-  memberGiftBenefitLast: { borderRightWidth: 0 },
-  memberGiftBenefitTitle: {
-    marginTop: 6,
-    minHeight: 34,
-    color: BrandColors.white,
-    fontFamily: "Lora_700Bold",
-    fontSize: responsiveFontSize(14),
-    lineHeight: responsiveFontSize(18),
-    textAlign: "center",
-  },
-  memberGiftBenefitCopy: {
-    marginTop: 4,
-    color: BrandColors.white,
-    fontFamily: "Lora_400Regular",
-    fontSize: responsiveFontSize(12),
-    lineHeight: responsiveFontSize(14),
-    textAlign: "center",
-  },
-  memberGiftButton: {
-    marginTop: 13,
-    marginHorizontal: 12,
-  },
-  memberGiftNote: {
-    marginTop: 10,
-    color: BrandColors.white,
-    fontFamily: "Lora_400Regular",
-    fontSize: responsiveFontSize(13),
-    lineHeight: responsiveFontSize(17),
-    textAlign: "center",
-  },
   hero: {
     width: "100%",
     height: "auto",
